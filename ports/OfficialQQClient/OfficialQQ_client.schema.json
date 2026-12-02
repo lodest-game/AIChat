@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "auth.app_id": { "label": "AppID", "desc": "QQ 开放平台机器人应用的 AppID（q.qq.com 管理端获取）。" },
+    "auth.app_secret": { "label": "AppSecret", "desc": "机器人应用的 AppSecret。端口用 AppID+AppSecret 自动换取 access_token 并定时刷新，无需手动配置 token（界面中掩码显示）。" },
+    "connection.api_base": { "label": "API 地址", "desc": "官方 API 基础地址，默认 https://api.bot.qq.com。" },
+    "connection.gateway_url": { "label": "网关地址", "desc": "WebSocket 网关地址（留空则自动调用 /gateway 接口获取）。" },
+    "connection.reconnect_interval": { "label": "重连间隔（秒）", "desc": "断线重连的间隔。" },
+    "connection.max_reconnect_attempts": { "label": "最大重连次数", "desc": "单轮重连的最大尝试次数，耗尽后由宿主监控继续尝试。" },
+    "event.full_mode": { "label": "全量群消息模式", "desc": "机器人已开启「接收所有消息」功能时保持 true：群聊每一条消息（不限 @）都会送入上下文，@ 判定基于 mentions.is_you。若平台未开启该功能请改为 false（仅 @ 消息可用）。" },
+    "response.bot_qq": { "label": "机器人 QQ 号", "desc": "会话 ID 标识；留空则自动使用网关 READY 返回的机器人 ID。" },
+    "response.respond_to_all": { "label": "群聊随机响应开关", "desc": "总开关：开启后群聊消息按下方概率随机触发响应（全量模式下可用）。" },
+    "response.respond_to_all_probability": { "label": "群聊随机响应概率", "desc": "每条符合条件的群聊消息按此概率独立随机决定是否响应。例如 0.1 表示每条消息有 10% 概率响应。" }
+  }
+}

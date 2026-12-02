@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AssemblyName>aichat-gui</AssemblyName>
+    <RootNamespace>AIChat.Linux</RootNamespace>
+    <Version>3.0.4</Version>
+    <!-- Linux 婵℃鐭傚浼存偋閸剛绀凙valonia UI闁挎稑顧€缁遍亶骞嶉幘鍐茬樁闁煎瓨纰嶅﹢鎵喆?scripts/build-appimage-windows.ps1 -->
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.3" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ui\AIChat.UI.Core\AIChat.UI.Core.csproj" />
+    <ProjectReference Include="..\..\src\core\AIChat.Core\AIChat.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\AI.png" />
+  </ItemGroup>
+
+</Project>
