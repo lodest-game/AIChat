@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.SettingsPage">
+    <Grid ColumnDefinitions="250,*">
+        <Border BorderBrush="#E5E7EB" BorderThickness="0,0,1,0" Padding="8">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="配置分类" FontSize="15" FontWeight="SemiBold" Margin="10,4,10,10"/>
+                <ListBox x:Name="CategoryList" BorderThickness="0" SelectionChanged="OnCategoryChanged"/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="16,0,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <StackPanel Grid.Row="0" Spacing="4">
+                <TextBlock x:Name="CategoryTitle" FontSize="20" FontWeight="Bold"/>
+                <TextBlock x:Name="CategoryDesc" Foreground="Gray" TextWrapping="Wrap" Margin="0,0,0,12"/>
+            </StackPanel>
+            <ScrollViewer Grid.Row="1">
+                <StackPanel x:Name="FormPanel" Spacing="4"/>
+            </ScrollViewer>
+            <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" Margin="0,12,0,0">
+                <Button x:Name="SaveButton" Content="💾 保存设置" Click="OnSaveClick"/>
+                <TextBlock x:Name="HintText" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

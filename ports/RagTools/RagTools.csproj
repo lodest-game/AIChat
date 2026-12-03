@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Rag_tools</AssemblyName>
+    <Version>3.0.5</Version>
+    <!-- ONNX Runtime 闂佸憡顭囬崰鎾诲极閹惧瓨鍎熼柟鍓х帛娴犳﹢鏌?RID 闂佸憡鐟﹂崹鐢电博閻戣姤鏅柛褏銇漬-x64/linux-x64闂佹寧绋戦¨鈧紒杈ㄧ箞瀵偊宕ㄩ鐘碉紱闂?CopyLocalLockFileAssemblies 闂佸綊顥撻弻澶岀矆婢跺鐟规繝闈涳功椤?-->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\core\AIChat.Core\AIChat.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.20.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="*.schema.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
