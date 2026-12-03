@@ -1,0 +1,14 @@
+﻿{
+  "fields": {
+    "connection.ws_url": { "label": "WebSocket 地址", "desc": "NapCat WebSocket 服务端地址（默认 ws://127.0.0.1:3001）。" },
+    "connection.api_url": { "label": "HTTP 接口地址", "desc": "NapCat HTTP 接口地址（WS 发送失败时的兜底通道）。" },
+    "connection.token": { "label": "访问令牌", "desc": "NapCat WebSocket 服务端显示的 Token（必须填写，否则连接被拒收；界面中掩码显示）。" },
+    "connection.reconnect_interval": { "label": "重连间隔（秒）", "desc": "断线重连的间隔。" },
+    "connection.max_reconnect_attempts": { "label": "最大重连次数", "desc": "单轮重连的最大尝试次数，耗尽后下个监控周期继续尝试。" },
+    "connection.upload_timeout_seconds": { "label": "上传超时（秒）", "desc": "QQ 文件上传的响应等待上限。" },
+    "response.bot_qq_numbers": { "label": "机器人 QQ 号", "desc": "逗号分隔；用于识别群聊中 @机器人。" },
+    "response.respond_to_all": { "label": "群聊随机响应开关", "desc": "总开关：开启后群聊消息按下方概率随机触发响应。" },
+    "response.respond_to_all_probability": { "label": "群聊随机响应概率", "desc": "每条符合条件的群聊消息按此概率独立随机决定是否响应（纯随机，不是固定间隔）。例如 0.1 表示每条消息有 10% 概率响应、平均约 10 条响应 1 次。" },
+    "media.supported_formats": { "label": "支持的图片格式", "desc": "逗号分隔的扩展名列表，例如 .jpg,.png。" }
+  }
+}
