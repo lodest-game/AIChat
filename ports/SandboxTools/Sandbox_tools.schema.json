@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "command_timeout_seconds": { "label": "命令超时（秒）", "desc": "沙箱执行命令的超时时间（默认 600 秒，适合大型任务），超时强制终止进程。" },
+    "max_output_bytes": { "label": "输出上限（字节）", "desc": "沙箱命令输出捕获上限，防内存溢出。" },
+    "max_file_bytes": { "label": "文件大小上限（字节）", "desc": "沙箱读写文件的字节上限。" }
+  }
+}
