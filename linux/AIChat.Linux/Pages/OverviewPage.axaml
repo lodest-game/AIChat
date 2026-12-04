@@ -1,0 +1,71 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.OverviewPage">
+    <ScrollViewer>
+        <StackPanel Spacing="14">
+            <StackPanel Spacing="4">
+                <TextBlock Text="总览" FontSize="22" FontWeight="Bold"/>
+                <TextBlock Text="系统运行状态与端口概览。本体不含任何端口，客户端/服务端/工具集以补充包形式放入 ports/ 目录后在「端口管理」页安装。"
+                           Foreground="Gray" TextWrapping="Wrap"/>
+            </StackPanel>
+
+            <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="18">
+                <StackPanel Spacing="10">
+                    <TextBlock Text="运行状态" FontSize="15" FontWeight="SemiBold"/>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Ellipse x:Name="StatusDot" Width="12" Height="12" Fill="Gray" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatusText" Text="已停止" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <Button x:Name="StartButton" Content="▶  启动系统" Click="OnStartClick"/>
+                        <Button x:Name="StopButton" Content="■  停止系统" IsEnabled="False" Click="OnStopClick"/>
+                    </StackPanel>
+                    <TextBlock Text="启动后将加载 ports/ 目录内的全部端口；没有安装端口时系统仅能响应基础指令。"
+                               Foreground="Gray" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+
+            <Grid ColumnDefinitions="*,14,*">
+                <Border Grid.Column="0" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="端口统计" FontSize="15" FontWeight="SemiBold"/>
+                        <Grid ColumnDefinitions="*,*,*">
+                            <StackPanel Grid.Column="0" Spacing="2">
+                                <TextBlock x:Name="ClientCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="#4F46E5" HorizontalAlignment="Center"/>
+                                <TextBlock Text="客户端" FontSize="11" Foreground="Gray" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Spacing="2">
+                                <TextBlock x:Name="ModelCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="#4F46E5" HorizontalAlignment="Center"/>
+                                <TextBlock Text="服务端" FontSize="11" Foreground="Gray" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="2">
+                                <TextBlock x:Name="ToolCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="#4F46E5" HorizontalAlignment="Center"/>
+                                <TextBlock Text="工具集" FontSize="11" Foreground="Gray" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <Button Content="前往端口管理 →" HorizontalAlignment="Left" Click="OnGoPortsClick"/>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="18">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="运行时状态" FontSize="15" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="SessionText" Text="活动会话: 0"/>
+                        <TextBlock x:Name="ContextText" Text="上下文缓存: 0"/>
+                        <TextBlock x:Name="ImageText" Text="图片缓存: 0"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="10" Padding="18">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="目录" FontSize="15" FontWeight="SemiBold"/>
+                    <TextBlock Text="端口目录:" Foreground="Gray"/>
+                    <TextBlock x:Name="PortsDirText" TextWrapping="Wrap" FontSize="12"/>
+                    <TextBlock Text="数据目录:" Foreground="Gray"/>
+                    <TextBlock x:Name="DataDirText" TextWrapping="Wrap" FontSize="12"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
