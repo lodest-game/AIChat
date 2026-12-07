@@ -1,0 +1,12 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.LogsPage">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="运行日志" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="系统运行日志（与数据目录 logs/agent.log 同步）。" Foreground="Gray"/>
+        </StackPanel>
+        <TextBox x:Name="LogsBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True" FontFamily="monospace"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" Background="#FAFAFA"/>
+    </DockPanel>
+</UserControl>

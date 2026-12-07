@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AIChat.Linux.MainWindow"
+        Title="AIChat" Width="980" Height="660"
+        Icon="avares://aichat-gui/Assets/AI.png">
+    <Grid ColumnDefinitions="200,*">
+        <!-- 侧边栏 -->
+        <Border Background="#F5F7FB" BorderBrush="#E5E7EB" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="18,20,18,8">
+                    <TextBlock Text="AIChat" FontSize="20" FontWeight="Bold"/>
+                    <TextBlock x:Name="VersionText" FontSize="11" Foreground="Gray"/>
+                </StackPanel>
+                <ListBox x:Name="NavList" BorderThickness="0" Background="Transparent"
+                         SelectionChanged="OnNavChanged" Margin="8,0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid ColumnDefinitions="32,*">
+                                <TextBlock Grid.Column="0" Text="{Binding Icon}" FontSize="14" VerticalAlignment="Center" TextAlignment="Center"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Label}" FontSize="13" VerticalAlignment="Center"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+        <!-- 内容区 -->
+        <ContentControl x:Name="PageHost" Grid.Column="1" Margin="20"/>
+    </Grid>
+</Window>
