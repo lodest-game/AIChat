@@ -1,0 +1,55 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.PortsPage">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="端口管理" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="客户端 / 服务端 / 工具集全部以端口补充包（.zip/.dll）形式管理：点「安装端口包」可多选文件安装；也可以直接把 .zip/.dll 拖到本页任意位置安装（zip 自动解压）。"
+                       Foreground="Gray" TextWrapping="Wrap"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                <ComboBox x:Name="KindCombo" Width="170" Height="38" VerticalAlignment="Center" SelectedIndex="0" SelectionChanged="OnKindChanged">
+                    <ComboBoxItem>客户端 (clients)</ComboBoxItem>
+                    <ComboBoxItem>服务端 (models)</ComboBoxItem>
+                    <ComboBoxItem>工具集 (tools)</ComboBoxItem>
+                </ComboBox>
+                <Button Content="📦 安装端口包" Height="38" Padding="16,0" Click="OnInstallClick"/>
+                <Button Content="📂 打开端口目录" Height="38" Padding="16,0" Click="OnOpenDirClick"/>
+                <Button Content="🔄 重新扫描" Height="38" Padding="16,0" Click="OnRescanClick"/>
+                <TextBlock x:Name="DirText" VerticalAlignment="Center" FontSize="11" Foreground="Gray"/>
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer>
+            <StackPanel Spacing="4">
+                <ListBox x:Name="PortList" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,2">
+                                <Grid ColumnDefinitions="220,170,*,Auto">
+                                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Id}" FontWeight="SemiBold" FontSize="13"/>
+                                        <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="Gray" TextTrimming="CharacterEllipsis"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Background="{Binding StatusBrush}" CornerRadius="10" Padding="10,3">
+                                            <TextBlock Text="{Binding StatusText}" FontSize="11"/>
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="2" Text="{Binding Version}" VerticalAlignment="Center" FontSize="12" Foreground="Gray"/>
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+                                        <Button Content="启用" IsVisible="{Binding ShowEnable}" Click="OnToggleClick"/>
+                                        <Button Content="禁用" IsVisible="{Binding ShowDisable}" Click="OnToggleClick"/>
+                                        <Button Content="删除" Click="OnDeleteClick"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="EmptyText"
+                           Text="该分类还没有端口。点「安装端口包」选择 .zip 或 .dll 安装（zip 会自动解压）；或手动把 .dll 文件放进端口目录后点「重新扫描」。注意：直接把 zip 放进目录不会生效。"
+                           Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>
