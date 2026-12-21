@@ -1,0 +1,6 @@
+﻿{
+  "fields": {
+    "max_file_size_mb": { "label": "上传大小上限（MB）", "desc": "QQ 文件上传的字节上限（单位 MB，经 OneBot 上传通道（NapCat/SnowLuma））。" },
+    "allow_any_path": { "label": "放开路径限制", "desc": "true=允许上传本机任意路径的文件（默认 false，仅允许沙箱工作区与工具缓存目录，防机密外泄）。" }
+  }
+}

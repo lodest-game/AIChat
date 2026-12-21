@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.ChatPage">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="聊天" FontSize="22" FontWeight="Bold"/>
+            <TextBlock Text="不经过客户端直接与模型对话（Enter 发送、Shift+Enter 换行）。当前会话: shell_console"
+                       Foreground="Gray" TextWrapping="Wrap"/>
+        </StackPanel>
+        <TextBox x:Name="ChatInputBox" DockPanel.Dock="Bottom" Watermark="输入消息，Enter 发送、Shift+Enter 换行"
+                 AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="160" Margin="0,8,0,0"
+                 KeyDown="OnInputKeyDown"/>
+        <TextBox x:Name="ChatLogBox" IsReadOnly="True" TextWrapping="Wrap" AcceptsReturn="True"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto" Background="#FAFAFA"/>
+    </DockPanel>
+</UserControl>

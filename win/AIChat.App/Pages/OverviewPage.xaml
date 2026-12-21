@@ -1,0 +1,97 @@
+<UserControl x:Class="AIChat.App.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+            <TextBlock Text="总览" Style="{StaticResource PageTitleStyle}"/>
+            <TextBlock Text="系统运行状态与端口概览。本体不含任何端口，客户端/服务端/工具集以补充包形式放入 ports/ 目录后在此管理。"
+                       Style="{StaticResource SubtitleStyle}" Margin="0,6,0,18"/>
+
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 运行状态卡 -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="运行状态" Style="{StaticResource SectionTitleStyle}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="StatusDot" Style="{StaticResource StatusDotStyle}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="StatusText" Text="已停止" FontSize="15" FontWeight="SemiBold" Margin="8,0,0,0"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button x:Name="StartButton" Content="▶  启动系统" Style="{StaticResource FlatButtonStyle}" Click="Start_Click"/>
+                            <Button x:Name="StopButton" Content="■  停止系统" Style="{StaticResource GhostButtonStyle}" Margin="10,0,0,0" IsEnabled="False" Click="Stop_Click"/>
+                        </StackPanel>
+                        <TextBlock Text="启动后将加载 ports/ 目录内的全部端口；没有安装端口时系统仅能响应基础指令。"
+                                   Style="{StaticResource SubtitleStyle}" Margin="0,12,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- 端口统计卡 -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="端口统计" Style="{StaticResource SectionTitleStyle}"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock x:Name="ClientCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="客户端" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock x:Name="ModelCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="服务端" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock x:Name="ToolCount" Text="0" FontSize="26" FontWeight="Bold" Foreground="{StaticResource AccentBrush}" HorizontalAlignment="Center"/>
+                                <TextBlock Text="工具集" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Grid>
+                        <Button Content="前往端口管理 →" Style="{StaticResource SmallGhostButtonStyle}" Margin="0,14,0,0" HorizontalAlignment="Left" Click="GoPorts_Click"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="运行时状态" Style="{StaticResource SectionTitleStyle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="活动会话:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="SessionCount" Text="0" Margin="6,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="上下文缓存:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="ContextCount" Text="0" Margin="6,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,3">
+                            <TextBlock Text="图片缓存:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="ImageCount" Text="0" Margin="6,0,0,0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="目录" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="端口目录:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="PortsDirText" Text="" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                        <TextBlock Text="数据目录:" Foreground="{StaticResource TextSecondaryBrush}"/>
+                        <TextBlock x:Name="DataDirText" Text="" FontSize="12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

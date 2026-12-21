@@ -1,0 +1,16 @@
+{
+  "fields": {
+    "archive.max_records_per_chat": { "label": "每会话最大记忆条数", "desc": "单个会话存档的记录条数上限，超出后按最旧优先淘汰（默认 50000）。" },
+    "archive.retain_days": { "label": "记忆保留天数", "desc": "超过该天数的旧记录不再参与检索；0 表示不限制（默认 365）。" },
+    "archive.max_image_bytes": { "label": "图片存档字节上限", "desc": "单张图片存档的字节上限，超过仅记录图片路径不存文件（防磁盘膨胀，默认 10MB）。" },
+    "archive.bot_related_boost": { "label": "机器人相关加权", "desc": "检索时对「机器人相关」记录的加权系数（默认 2.5，数值越大越优先返回与机器人互动的内容）。" },
+    "archive.max_search_records": { "label": "检索返回条数上限", "desc": "单次记忆检索最多返回的记录条数（默认 20000，语义索引覆盖范围）。" },
+    "archive.vector_search": { "label": "语义向量检索", "desc": "RAG 语义检索总开关：关闭后仅用关键词检索。" },
+    "archive.vector_weight": { "label": "语义权重 (0~1)", "desc": "混合检索中语义向量的权重，剩余为关键词 BM25 权重（默认 0.65）。" },
+    "archive.vector_max_records": { "label": "向量索引条数上限", "desc": "语义索引覆盖的最新记录条数；更早的记录仍可被关键词检索命中。" },
+    "model_url": { "label": "嵌入模型下载地址", "desc": "bge-small-zh 语义模型的下载地址（默认 hf-mirror 国内镜像）。" },
+    "model_url_backup": { "label": "嵌入模型备用下载地址", "desc": "主地址下载失败时的备用地址。" },
+    "vocab_url": { "label": "词表下载地址", "desc": "嵌入模型分词词表的下载地址。" },
+    "vocab_url_backup": { "label": "词表备用下载地址", "desc": "词表主地址下载失败时的备用地址。" }
+  }
+}

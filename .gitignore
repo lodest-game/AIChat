@@ -1,0 +1,28 @@
+# 构建产物
+bin/
+obj/
+*.user
+*.suo
+
+# 编译输出（统一放在工作区 builds/，不入库）
+builds/
+
+# 运行数据（端口/配置/日志/上下文，由用户运行时生成）
+ports/*/*.dll
+ports/*/*.disabled
+data/
+*.log
+crash.log
+
+# 打包产物
+packages/
+*.zip
+
+# 本机开发环境
+.vs/
+.idea/
+*.pdb
+
+# 系统/编辑器
+Thumbs.db
+.DS_Store

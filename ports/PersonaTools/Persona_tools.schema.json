@@ -1,0 +1,7 @@
+{
+  "fields": {
+    "persona.portrait_style": { "label": "画像风格（预留）", "desc": "画像为文字描述（说话风格/话题偏好/性格特征/互动习惯），由 AI 在交流中改写完善。本字段预留，暂不影响行为。" },
+    "emotion.profanity_words": { "label": "情绪词表（负面词）", "desc": "逗号分隔的负面/攻击性词表，用于 CEQ 情绪判定（版本化词表，可自行扩充）。" },
+    "emotion.semantic_enabled": { "label": "语义情绪判定（可选升级）", "desc": "预留：接入轻量语义情绪判定器。当前版本未实现，保持 false。" }
+  }
+}

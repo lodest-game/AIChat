@@ -1,0 +1,17 @@
+{
+  "fields": {
+    "connection.base_url": { "label": "接口地址", "desc": "OpenAI 兼容接口的根地址，例如 https://api.deepseek.com。" },
+    "connection.trace_requests": { "label": "请求抓取（测试用，默认关）", "desc": "开启后，每次模型 API 的完整请求与响应（含系统提示词注入内容、工具清单、消息流、工具调用）写入端口目录下 DeepSeek_trace.log，用于测试排查。测试完毕请关闭并删除该日志文件。" },
+    "connection.api_keys": { "label": "API 密钥池（可只填一个）", "desc": "服务商的访问密钥；多个密钥用逗号分隔，请求会轮流使用（降低单个密钥限流概率）。只保存在本机配置文件，界面中掩码显示。" },
+    "performance.max_concurrent_requests": { "label": "最大并发请求数", "desc": "该服务端端口同时处理的最大请求数。" },
+    "performance.request_timeout": { "label": "请求超时（秒）", "desc": "单次模型请求的超时时间。" },
+    "models.supplier": { "label": "供应商显示名", "desc": "模型全名 =「供应商-模型名」（以 - 串联）。默认“官方”；改名后 #模型列表 与 #模型更换 均使用新前缀。" },
+    "models.global_mllm": { "label": "全局可用 · 识图模型", "desc": "所有会话都能用的识图模型（逗号分隔）。默认：deepseek-flash（识图模型）。" },
+    "models.global_llm": { "label": "全局可用 · 纯文本模型", "desc": "所有会话都能用的纯文本模型（逗号分隔）。留空=没有全局纯文本模型。" },
+    "models.chat_mllm": { "label": "指定会话 · 识图模型（模型名）", "desc": "只对下面「会话ID」清单开放的识图模型（逗号分隔）。模型名填这里，会话ID填下一项，两两对应。" },
+    "models.chat_mllm_chats": { "label": "指定会话 · 识图模型（会话ID）", "desc": "使用上面识图模型的会话ID清单（逗号分隔）。例：qq_100000000_private_10001。" },
+    "models.chat_llm": { "label": "指定会话 · 纯文本模型（模型名）", "desc": "只对下面「会话ID」清单开放的纯文本模型（逗号分隔）。把 deepseek-v4-pro 填这里，群聊就无法使用 pro。" },
+    "models.chat_llm_chats": { "label": "指定会话 · 纯文本模型（会话ID）", "desc": "使用上面纯文本模型的会话ID清单（逗号分隔）。例：qq_100000000_private_10001。" },
+    "models.thinking_models": { "label": "思考模式模型（思考框）", "desc": "需要开启思考模式的模型名（逗号分隔），如 deepseek-v4-pro。框内列出的模型发送 thinking=enabled，会额外产生思考链 token（输出计费）并需多轮回传 reasoning_content；未列出的模型默认一律非思考（官方默认思考，本端口显式下发 disabled），不产生思考链、成本更低。" }
+  }
+}
