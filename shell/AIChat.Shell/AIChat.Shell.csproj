@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>aichat</AssemblyName>
     <RootNamespace>AIChat.Shell</RootNamespace>
-    <Version>3.0.8</Version>
+    <Version>4.1.0</Version>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 

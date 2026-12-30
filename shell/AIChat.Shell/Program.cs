@@ -1,4 +1,5 @@
-﻿using AIChat.Core;
+using System.Reflection;
+using AIChat.Core;
 using AIChat.Core.Contracts;
 
 namespace AIChat.Shell;
@@ -79,10 +80,20 @@ internal static class Program
         return 0;
     }
 
+    /// <summary>版本号运行时读当前程序集信息版本（由 csproj Version 属性统一驱动）。</summary>
+    private static string Version
+    {
+        get
+        {
+            var v = Assembly.GetExecutingAssembly()
+                .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0";
+            return v.Split('+')[0];
+        }
+    }
     private static void PrintBanner()
     {
         Console.WriteLine("==============================================================");
-        Console.WriteLine("  AIChat Shell 2.2.22  —  无 GUI 控制台版（跨平台）");
+        Console.WriteLine($"  AIChat Shell {Version}  —  无 GUI 控制台版（跨平台）");
         Console.WriteLine("==============================================================");
         Console.WriteLine("  配置方式：直接编辑配置文件（无需图形界面）");
         Console.WriteLine($"   - 系统配置: {Path.Combine(_host!.DataDir, "plugins", "system.json")}");

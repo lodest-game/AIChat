@@ -12,6 +12,7 @@ public partial class MainWindow : Window
     private OverviewPage? _overview;
     private PortsPage? _ports;
     private ChatPage? _chat;
+    private TasksPage? _tasks;
     private LogsPage? _logs;
     private SettingsPage? _settings;
 
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
         _overview = new OverviewPage();
         _ports = new PortsPage();
         _chat = new ChatPage();
+        _tasks = new TasksPage();
         _logs = new LogsPage();
         _settings = new SettingsPage();
 
@@ -40,6 +42,7 @@ public partial class MainWindow : Window
         {
             case "NavPorts": NavPorts.IsChecked = true; break;
             case "NavChat": NavChat.IsChecked = true; break;
+            case "NavTasks": NavTasks.IsChecked = true; break;
             case "NavLogs": NavLogs.IsChecked = true; break;
             case "NavConfig": NavConfig.IsChecked = true; break;
             default: NavOverview.IsChecked = true; break;
@@ -50,6 +53,7 @@ public partial class MainWindow : Window
     {
         _overview?.Refresh();
         _ports?.Refresh();
+        _tasks?.Refresh();
     });
 
     private void Nav_Checked(object sender, RoutedEventArgs e)
@@ -59,12 +63,14 @@ public partial class MainWindow : Window
         {
             "NavPorts" => _ports!,
             "NavChat" => _chat!,
+            "NavTasks" => _tasks!,
             "NavLogs" => _logs!,
             "NavConfig" => _settings!,
             _ => _overview!,
         };
         _overview?.Refresh();
         _ports?.Refresh();
+        _tasks?.Refresh();
         // 设置页：进入时重建分类（安装/删除端口后立即反映，无需重启程序）
         if ((sender as RadioButton)?.Name == "NavConfig")
             _settings?.RefreshCategories();

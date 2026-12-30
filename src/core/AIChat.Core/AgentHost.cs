@@ -31,10 +31,15 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
     public ImageManager Images { get; }
     public MemoryStore Memory { get; }
     public EssentialsManager Essentials { get; }
+    public TaskRegistry Tasks { get; }
+    private readonly BackgroundExecutor _executor;
 
     private readonly MessagePipeline _pipeline;
     private readonly SemaphoreSlim _lifecycleGate = new(1, 1);
     private CancellationTokenSource? _cts;
+    // P5 定时任务：扫描器每 20 秒巡检一次 PENDING + FireAt 到点的任务；_scheduledTriggered 防同进程重复触发
+    private CancellationTokenSource? _scheduledScannerCts;
+    private readonly ConcurrentDictionary<string, byte> _scheduledTriggered = new();
 
     // ---------------- 续答链护栏 ----------------
     private readonly ConcurrentDictionary<string, (int Count, DateTime Last)> _continuationHops = new();
@@ -58,7 +63,9 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
         Ports = new PortManager(Registry, Log, DataDir);
         Images = new ImageManager(DataDir, Log);
         Memory = new MemoryStore(Log);
-        Essentials = new EssentialsManager(Context, Tools, Ports, this);
+        Essentials = new EssentialsManager(Context, Tools, Ports, this, this);
+        Tasks = new TaskRegistry(DataDir, Log);
+        _executor = new BackgroundExecutor(this);
         _pipeline = new MessagePipeline(Context, Sessions, Tools, Ports, Images, Memory, Essentials,
             this, Log, SendResponseAsync);
 
@@ -139,6 +146,7 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
             Context.StartDaemon();
             Sessions.StartDaemon();
             Images.StartDaemon();
+            StartScheduledTaskScanner();
             IsRunning = true;
             Log.Info("系统已启动（本体不含端口，端口从 ports/ 目录动态加载）");
         }
@@ -154,6 +162,7 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
         try
         {
             IsRunning = false;
+            _scheduledScannerCts?.Cancel();
             await Ports.StopAllAsync();
             await Context.FlushAllAsync();
             _cts?.Cancel();
@@ -215,6 +224,19 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
             Registry.All().Select(e => e.Config),
             Registry.All().Select(e => e.ConfigFile).Append(PortsDir));
         ConfigureMemoryTools();
+        // 内置工具在扫描之后注册：Rescan 会重建工具列表（含 #重载 路径），
+        // 内置工具必须每次扫描后重新挂上（Agent 核心能力，不随端口分发）
+        RegisterBuiltinTaskTools();
+    }
+
+    /// <summary>主程式内置的任务型 Agent 工具（spawn/list/cancel/report）+ 续答工具。</summary>
+    private void RegisterBuiltinTaskTools()
+    {
+        Registry.RegisterBuiltinTool(new LayeredReplyTool());
+        Registry.RegisterBuiltinTool(new TasksListTool());
+        Registry.RegisterBuiltinTool(new TasksCancelTool());
+        Registry.RegisterBuiltinTool(new TasksSpawnTool());
+        Registry.RegisterBuiltinTool(new TasksReportTool());
     }
 
     /// <summary>定位 RAG 工具并配置长期记忆存档：
@@ -273,6 +295,7 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
         Log.DebugEnabled = s.Debug;
         _pipeline.UpdateSettings(s.MaxTokens, s.Temperature, s.Stream, s.ProgressVisible,
             s.MaxToolRounds, s.ConcurrentSameChat, s.DefaultModel);
+        _executor.UpdateMaxToolRounds(s.TaskAgentMaxToolRounds);
 
         Context.ApplyConfig(s);
         Sessions.ApplyConfig(s);
@@ -382,6 +405,249 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
         catch { return null; }
     }
 
+    // ---------------- IHostServices · 任务型 Agent 编排层（4x P0-P5） ----------------
+
+    /// <summary>任务型 Agent（4x 编排层 P0）：该会话的任务清单文本（隔离键 = chatId，含账号段）。</summary>
+    public string ListTasks(string chatId) => Tasks.FormatList(chatId);
+
+    /// <summary>取消任务（记录级）：状态 → CANCELED 并落盘；后台执行器每轮检查该状态并同步中止。</summary>
+    public bool CancelTask(string chatId, string taskId)
+    {
+        var task = Tasks.Get(chatId, taskId);
+        if (task == null || task.State is TaskStates.Done or TaskStates.Canceled or TaskStates.Failed) return false;
+        task.State = TaskStates.Canceled;
+        task.Progress.Add($"{TaskTime.Now()} 已被取消（会话 {chatId}）");
+        Tasks.Upsert(task);
+        return true;
+    }
+
+    /// <summary>登记并启动后台任务（P1 单子代理 / P4 并发 fan-out / P5 定时）。
+    /// 返回任务编号（失败时「任务登记失败：原因」）。</summary>
+    public string SpawnBackgroundTask(string chatId, string instruction, string? snapshot = null,
+        IReadOnlyList<string>? subTasks = null, string? fireAt = null, int delayMinutes = 0)
+    {
+        if (subTasks is { Count: > 0 } && (!string.IsNullOrEmpty(fireAt) || delayMinutes > 0))
+            return "任务登记失败：sub_tasks 与 fire_at/delay_minutes 不能同时使用";
+
+        var task = new TaskRecord
+        {
+            TaskId = "T" + DateTime.Now.ToString("yyyyMMdd") + "-" + Guid.NewGuid().ToString("N")[..6].ToUpperInvariant(),
+            ChatId = chatId,
+            Instruction = instruction?.Trim() ?? "",
+            Snapshot = snapshot?.Trim() ?? "",
+            State = TaskStates.Pending,
+        };
+        if (string.IsNullOrEmpty(task.Instruction)) return "任务登记失败：指令为空";
+
+        // P5 定时任务：登记为 PENDING + FireAt，由扫描器到点接管（不立即执行）
+        if (subTasks is not { Count: > 0 })
+        {
+            string? fire = null;
+            if (!string.IsNullOrEmpty(fireAt))
+            {
+                if (!TryParseFireAt(fireAt, out _)) return "任务登记失败：fire_at 格式应为 yyyy-MM-dd HH:mm";
+                fire = fireAt.Trim();
+            }
+            else if (delayMinutes > 0)
+            {
+                fire = DateTime.Now.AddMinutes(delayMinutes).ToString("yyyy-MM-dd HH:mm");
+            }
+            if (fire != null)
+            {
+                task.FireAt = fire;
+                task.Progress.Add($"{TaskTime.Now()} 已登记定时任务（到点 {fire}）");
+                if (Tasks.Upsert(task) == null) return "任务登记失败：该会话活跃任务已达上限";
+                Log.Info($"定时任务已登记: {task.TaskId}（{chatId}，到点 {fire}）");
+                return task.TaskId;
+            }
+        }
+
+        // P4 并发 fan-out：父任务只汇总，每个子任务一个后台子代理（reportBack=false，仅父任务回注）
+        if (subTasks is { Count: > 0 })
+        {
+            task.State = TaskStates.Running;
+            if (Tasks.Upsert(task) == null) return "任务登记失败：该会话活跃任务已达上限";
+
+            var children = new List<TaskRecord>();
+            var childIds = new List<string>();
+            for (var i = 0; i < subTasks.Count; i++)
+            {
+                var child = new TaskRecord
+                {
+                    TaskId = task.TaskId + "." + (i + 1),
+                    ChatId = chatId,
+                    Instruction = (subTasks[i] ?? "").Trim(),
+                    State = TaskStates.Pending,
+                };
+                if (string.IsNullOrEmpty(child.Instruction))
+                {
+                    child.State = TaskStates.Failed;
+                    child.Result = "子任务指令为空";
+                }
+                // 超限的子任务按 FAILED 登记（终态不占活跃名额），由父任务汇总时呈现
+                if (Tasks.Upsert(child) == null)
+                {
+                    child.State = TaskStates.Failed;
+                    child.Result = "任务登记失败：该会话活跃任务已达上限";
+                    Tasks.Upsert(child);
+                }
+                children.Add(child);
+                childIds.Add(child.TaskId);
+            }
+            task.SubAgents = childIds;
+            task.Progress.Add($"{TaskTime.Now()} 父任务开始汇总（{children.Count} 个子任务）");
+            Tasks.Upsert(task);
+
+            var model = ResolveBackgroundModel(chatId);
+            if (model.Length == 0)
+            {
+                foreach (var child in children)
+                {
+                    if (child.State != TaskStates.Pending) continue;
+                    child.State = TaskStates.Failed;
+                    child.Result = "父任务失败：该会话没有可用模型";
+                    Tasks.Upsert(child);
+                }
+                task.State = TaskStates.Failed;
+                task.Result = "该会话没有可用模型";
+                task.Progress.Add($"{TaskTime.Now()} 父任务失败：无可用模型");
+                Tasks.Upsert(task);
+                EnqueueTaskResult(task);
+                return "任务登记失败：该会话没有可用模型";
+            }
+
+            foreach (var child in children)
+                if (child.State == TaskStates.Pending) _executor.Start(child, model, reportBack: false);
+            _executor.StartFanOut(task, children, model);
+            Log.Info($"并发任务已登记: {task.TaskId}（{chatId}，{children.Count} 个子任务，模型 {model}）");
+            return task.TaskId;
+        }
+
+        // P1 单子代理
+        if (Tasks.Upsert(task) == null) return "任务登记失败：该会话活跃任务已达上限";
+        var singleModel = ResolveBackgroundModel(chatId);
+        if (singleModel.Length == 0)
+        {
+            task.State = TaskStates.Failed;
+            task.Result = "该会话没有可用模型";
+            Tasks.Upsert(task);
+            return "任务登记失败：该会话没有可用模型";
+        }
+        _executor.Start(task, singleModel);
+        Log.Info($"后台任务已登记: {task.TaskId}（{chatId}，模型 {singleModel}）");
+        return task.TaskId;
+    }
+
+    /// <summary>任务执行模型：default_model（本会话可见）→ 可见集第一个 → 空（无模型）。</summary>
+    private string ResolveBackgroundModel(string chatId)
+    {
+        var defaultModel = Config.Load()["system"]?["context_manager"]?["default_model"]?.GetValue<string>() ?? "";
+        return PickModelForChat(chatId, defaultModel);
+    }
+
+    // ---------------- P5 定时任务扫描器 ----------------
+
+    /// <summary>定时任务扫描间隔（20 秒巡检一次）。</summary>
+    private static readonly TimeSpan ScheduledScanInterval = TimeSpan.FromSeconds(20);
+    private static readonly string[] FireAtFormats = { "yyyy-MM-dd HH:mm", TaskTime.Format };
+
+    private static bool TryParseFireAt(string text, out DateTime when)
+        => DateTime.TryParseExact(text.Trim(), FireAtFormats, null,
+            System.Globalization.DateTimeStyles.None, out when);
+
+    /// <summary>启动定时任务扫描器：后台循环每 20 秒巡检一次注册表。
+    /// 重启恢复天然成立：注册表加载后，PENDING + FireAt 到点的任务会被扫描器接管，
+    /// 未到点的保持 PENDING 等待（加载时不误启动）。</summary>
+    private void StartScheduledTaskScanner()
+    {
+        _scheduledScannerCts?.Cancel();
+        _scheduledScannerCts = new CancellationTokenSource();
+        var token = _scheduledScannerCts.Token;
+        _ = Task.Run(async () =>
+        {
+            Log.Info("定时任务扫描器已启动（每 20 秒巡检）");
+            while (!token.IsCancellationRequested)
+            {
+                try { ScanScheduledTasks(); }
+                catch (Exception ex) { Log.Error($"定时任务扫描异常: {ex.Message}"); }
+                try { await Task.Delay(ScheduledScanInterval, token); }
+                catch (OperationCanceledException) { break; }
+            }
+        }, token);
+    }
+
+    /// <summary>单轮巡检：PENDING + FireAt 已到点 → 加「[定时任务到点]」前缀并交给执行器。
+    /// 已 CANCELED 的定时任务状态不再是 PENDING，扫描器自然跳过。</summary>
+    private void ScanScheduledTasks()
+    {
+        var now = DateTime.Now;
+        foreach (var task in Tasks.All())
+        {
+            if (task.State != TaskStates.Pending || string.IsNullOrWhiteSpace(task.FireAt)) continue;
+            if (!TryParseFireAt(task.FireAt, out var due) || due > now) continue;
+            if (!_scheduledTriggered.TryAdd(task.TaskId, 0)) continue;   // 本进程已触发，防重复
+
+            if (!task.Instruction.StartsWith("[定时任务到点]")) task.Instruction = "[定时任务到点]" + task.Instruction;
+            task.Progress.Add($"{now.ToString(TaskTime.Format)} 定时任务到点，交给后台执行器");
+            Tasks.Upsert(task);
+
+            var model = ResolveBackgroundModel(task.ChatId);
+            if (model.Length == 0)
+            {
+                task.State = TaskStates.Failed;
+                task.Result = "该会话没有可用模型";
+                task.Progress.Add($"{now.ToString(TaskTime.Format)} 定时任务失败：无可用模型");
+                Tasks.Upsert(task);
+                EnqueueTaskResult(task);
+                continue;
+            }
+            _executor.Start(task, model);
+            Log.Info($"定时任务到点启动: {task.TaskId}（{task.ChatId}，模型 {model}）");
+        }
+    }
+
+    // ---------------- 任务进度直达与结果回注（P3） ----------------
+
+    /// <summary>任务进度直达会话（P3）：走响应通道，不进管线、不触发模型。</summary>
+    public void ReportTaskProgress(string chatId, string message)
+    {
+        if (string.IsNullOrWhiteSpace(chatId) || string.IsNullOrWhiteSpace(message)) return;
+        _ = SendResponseAsync(new ResponseData
+        {
+            ChatId = chatId,
+            Content = message,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0,
+        });
+        Log.Debug($"任务进度已发送: {chatId}");
+    }
+
+    /// <summary>全部会话的全部任务记录（P5 GUI 面板）。</summary>
+    public IReadOnlyList<TaskRecord> AllTasks() => Tasks.All();
+
+    /// <summary>回注头部中指令摘要的长度上限（字符数）。</summary>
+    private const int TaskResultSummaryChars = 40;
+
+    /// <summary>任务完成回注：合成一条消息送进管线 → 模型自然语言向用户汇报结果。
+    /// IsRespond=true 保证管线会跑一轮模型（否则只写历史、用户看不到汇报）。</summary>
+    public void EnqueueTaskResult(TaskRecord task)
+    {
+        var summary = task.Instruction.Truncate(TaskResultSummaryChars);
+        // 元/载荷分层：头部 = 交付方式（归类纠正：汇报也是一次正常回复，按本会话提示词规则作答）；
+        // 冒号后 = 纯结果原文。不点名任何工具——分层/续答由模型按提示词规则自主选择。
+        var content = task.State == TaskStates.Done
+            ? $"[后台任务完成] 任务 {task.TaskId}（{summary}）结果（请向用户汇报——按本会话提示词规则作答）：\n{task.Result}"
+            : $"[后台任务失败] 任务 {task.TaskId}（{summary}）（请向用户如实说明失败原因——按本会话提示词规则作答）：{task.Result}";
+        var msg = new MessageData
+        {
+            ChatId = task.ChatId,
+            Content = content,
+            IsRespond = true,
+            Timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() / 1000.0,
+        };
+        _ = SubmitMessageAsync(msg);
+        Log.Debug($"任务回注已入列: {task.TaskId} → {task.ChatId}");
+    }
+
     public void Dispose()
     {
         Context.Dispose();
@@ -389,6 +655,7 @@ public sealed class AgentHost : IHostServices, IHostBackplane, IDisposable
         Images.Dispose();
         Ports.Dispose();
         _cts?.Dispose();
+        _scheduledScannerCts?.Dispose();
         _pipeline.DisposeLocks();
     }
 }

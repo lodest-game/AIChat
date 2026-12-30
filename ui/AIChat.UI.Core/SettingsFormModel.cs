@@ -61,6 +61,8 @@ public static class SettingsFormModel
                     "开启后，AI 每一步「调用了什么工具、结果如何」都会实时发到对话里（不写入记忆）。方便观察与排查；群聊建议关闭避免刷屏。", FormFieldType.Bool),
                 new(new[] { "agent", "max_tool_rounds" }, "工具调用轮次上限",
                     "一条消息最多让 AI 连续调用几轮工具（默认 30）。达到上限会让 AI 先用已查到的信息总结回答，防止无限调用浪费额度。", FormFieldType.Int),
+                new(new[] { "task_agent", "max_tool_rounds" }, "后台子代理轮次上限",
+                    "后台任务（子代理）最多连续调用几轮工具（默认 10，检索类可调大）。达到上限后子代理会把已收集的信息尽力汇总，而非整体失败。", FormFieldType.Int),
                 new(new[] { "debug" }, "调试日志",
                     "开启后日志记录更详细（网络原始数据等），方便排查问题。平时建议关闭。", FormFieldType.Bool),
             }

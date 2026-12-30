@@ -25,19 +25,12 @@ function Patch-File([string]$Path, [string]$Pattern, [string]$Replacement) {
 }
 
 foreach ($csproj in Get-ChildItem $root -Recurse -Filter *.csproj) {
+    if ($csproj.FullName -like "*\ports\*") { continue }   # 端口版本独立演进，不随主程式统一
     if ((Get-Content $csproj.FullName -Raw) -notmatch '<Version>') { continue }
     Patch-File $csproj.FullName '(?<=<Version>)[^<]+(?=</Version>)' $NewVersion
 }
 
-$appRuntime = Join-Path $root 'win\AIChat.App\Runtime\AppRuntime.cs'
-Patch-File $appRuntime '(?<=Version\s*(?:=>|=)\s*")[^"]+(?=")' $NewVersion
-
-$linuxTitle = Join-Path $root 'linux\AIChat.Linux\MainWindow.axaml'
-Patch-File $linuxTitle '(?<=v)\d+\.\d+\.\d+(?=")' $NewVersion
-
-$shellBanner = Join-Path $root 'shell\AIChat.Shell\Program.cs'
-Patch-File $shellBanner '(?<=AIChat Shell )\d+\.\d+\.\d+' $NewVersion
-
 [System.IO.File]::WriteAllText((Join-Path $root 'version.txt'), $NewVersion + "`r`n", (New-Object System.Text.UTF8Encoding $true))
 
+# Win/Shell 界面版本号已改为运行时读程序集信息版本（csproj Version 属性驱动），无需单独替换
 Write-Host "版本已统一升级为 $NewVersion"

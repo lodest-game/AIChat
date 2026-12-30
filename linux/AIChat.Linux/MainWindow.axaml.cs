@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     private readonly OverviewPage _overview;
     private readonly PortsPage _ports;
     private readonly ChatPage _chat;
+    private readonly TasksPage _tasks;
     private readonly LogsPage _logs;
     private readonly SettingsPage _settings;
 
@@ -30,6 +31,7 @@ public partial class MainWindow : Window
         _overview = new OverviewPage();
         _ports = new PortsPage();
         _chat = new ChatPage();
+        _tasks = new TasksPage();
         _logs = new LogsPage();
         _settings = new SettingsPage();
         // 侧边栏：图标列固定宽度，保证各条目文字左对齐一致（不再依赖空格凑间距）
@@ -38,6 +40,7 @@ public partial class MainWindow : Window
             new NavItem("📊", "总览"),
             new NavItem("🔌", "端口管理"),
             new NavItem("💬", "聊天"),
+            new NavItem("🗂️", "任务"),
             new NavItem("📋", "运行日志"),
             new NavItem("⚙️", "设置"),
         };
@@ -53,14 +56,16 @@ public partial class MainWindow : Window
         {
             1 => _ports,
             2 => _chat,
-            3 => _logs,
-            4 => _settings,
+            3 => _tasks,
+            4 => _logs,
+            5 => _settings,
             _ => _overview,
         };
         _overview.Refresh();
         _ports.Refresh();
+        _tasks.Refresh();
         // 设置页：进入时重建分类（安装/删除端口后立即反映，无需重启程序）
-        if (NavList.SelectedIndex == 4)
+        if (NavList.SelectedIndex == 5)
             _settings.RefreshCategories();
     }
 
@@ -75,6 +80,7 @@ public partial class MainWindow : Window
     {
         _overview.Refresh();
         _ports.Refresh();
+        _tasks.Refresh();
     }
 
     protected override void OnClosed(EventArgs e)

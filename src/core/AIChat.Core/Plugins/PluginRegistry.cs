@@ -42,6 +42,21 @@ public sealed class PluginRegistry
     public List<PortEntry> Models { get; } = new();
     public List<PortEntry> Tools { get; } = new();
 
+    /// <summary>主程式内置工具（Agent 核心能力：不随端口分发、始终可用；与 Harness 内置工具同构）。
+    /// config 建议 {"enabled": true}（全局启用）；无配置文件 = 会话级禁用不做持久化。</summary>
+    public void RegisterBuiltinTool(ITool tool, JsonObject? config = null)
+    {
+        Tools.Add(new PortEntry
+        {
+            Kind = PortKind.Tool,
+            Id = tool.Name,
+            AssemblyFile = "(内置)",
+            ConfigFile = "",
+            Config = config ?? new JsonObject { ["enabled"] = true },
+            Instance = tool,
+        });
+    }
+
     public IEnumerable<PortEntry> All()
     {
         foreach (var e in Clients) yield return e;

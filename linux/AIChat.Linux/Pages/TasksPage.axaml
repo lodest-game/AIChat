@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="AIChat.Linux.Pages.TasksPage">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="任务" FontSize="22" FontWeight="Bold"/>
+            <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,10,0,0">
+                <Button Content="🔄 刷新" Height="38" Padding="16,0" Click="OnRefreshClick"/>
+                <TextBlock VerticalAlignment="Center" FontSize="12" Foreground="Gray"
+                           Text="全局任务视图（管理员）；聊天内用 #查看任务 / #停止 管理各会话任务"/>
+            </StackPanel>
+        </StackPanel>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <StackPanel Spacing="4">
+                <!-- 表头（列宽与下方行模板一致） -->
+                <Border Background="#F3F4F6" CornerRadius="8" Padding="12,8">
+                    <Grid ColumnDefinitions="122,122,74,*,104,130,56">
+                        <TextBlock Grid.Column="0" Text="任务编号" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="1" Text="所属会话" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="2" Text="状态" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="3" Text="指令摘要" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="4" Text="定时触发" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="5" Text="更新时间" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                        <TextBlock Grid.Column="6" Text="操作" FontSize="11" FontWeight="SemiBold" Foreground="Gray"/>
+                    </Grid>
+                </Border>
+                <ListBox x:Name="TaskList" BorderThickness="0">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="White" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,2">
+                                <Grid ColumnDefinitions="122,122,74,*,104,130,56">
+                                    <TextBlock Grid.Column="0" Text="{Binding TaskId}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="1" Text="{Binding ChatId}" FontSize="11" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <Border Grid.Column="2" Background="{Binding StatusBrush}" CornerRadius="10" Padding="8,3"
+                                            HorizontalAlignment="Left" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11" Foreground="{Binding StatusForeground}"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="3" Text="{Binding Instruction}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="4" Text="{Binding FireAt}" FontSize="11" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Grid.Column="5" Text="{Binding UpdatedAt}" FontSize="11" Foreground="Gray" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                    <Button Grid.Column="6" Content="停止" Padding="10,4" IsEnabled="{Binding CanStop}" Click="OnStopClick" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="EmptyText"
+                           Text="当前没有任务记录。在聊天里用任务型指令（如 #任务 创建后台任务）登记后，这里会按更新时间列出全部会话的任务。"
+                           Foreground="Gray" TextWrapping="Wrap" Margin="0,10,0,0"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

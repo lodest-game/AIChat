@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>AIChat.App</RootNamespace>
     <AssemblyName>AIChat</AssemblyName>
-    <Version>3.0.8</Version>
+    <Version>4.1.0</Version>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <ApplicationIcon>Assets\AI.ico</ApplicationIcon>
   </PropertyGroup>

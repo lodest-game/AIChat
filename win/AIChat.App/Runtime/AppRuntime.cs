@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Nodes;
+using System.Text.Json.Nodes;
 using AIChat.Core;
 
 namespace AIChat.App.Runtime;
@@ -12,7 +12,10 @@ public sealed class AppRuntime
     private readonly SynchronizationContext? _ui = SynchronizationContext.Current;
 
     public AgentHost Host { get; }
-    public string Version => "2.2.22";
+    /// <summary>版本号运行时读当前程序集信息版本（由 csproj Version 属性统一驱动，无需手工同步）。</summary>
+    public string Version { get; } = (System.Reflection.Assembly.GetExecutingAssembly()
+        .GetCustomAttribute<System.Reflection.AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "0.0.0")
+        .Split('+')[0];
 
     /// <summary>日志行（已封送到 UI 线程）。</summary>
     public event Action<string>? LogLine;

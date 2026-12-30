@@ -55,7 +55,7 @@ internal static class PersonaStore
     {
         if (string.IsNullOrWhiteSpace(id)) return "user_id 不能为空。";
         if (id.Any(c => c > 127))
-            return $"'{id}' 看起来是昵称，不是账号 ID。请从消息里【昵称后括号内】取账号数字 ID（如'发言人：腾讯网(1300000000)'中的 1300000000），昵称请填 nickname 字段。";
+            return $"'{id}' 看起来是昵称，不是账号 ID。请从消息里【昵称后括号内】取账号数字 ID（如'发言人：腾讯网(10001)'中的 10001），昵称请填 nickname 字段。";
         return null;
     }
 

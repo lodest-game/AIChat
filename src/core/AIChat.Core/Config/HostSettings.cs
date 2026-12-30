@@ -16,6 +16,10 @@ public sealed class HostSettings
     public bool Debug { get; init; }
     public int MaxToolRounds { get; init; } = 30;
 
+    // ---- 任务型 Agent（4x 编排层）----
+    /// <summary>后台子代理的工具轮数上限（默认 10；检索类可再调大）。</summary>
+    public int TaskAgentMaxToolRounds { get; init; } = 10;
+
     // ---- 模型请求 ----
     public int MaxTokens { get; init; }
     public double Temperature { get; init; }
@@ -60,6 +64,7 @@ public sealed class HostSettings
             ProgressVisible = agent["progress_visible"]?.GetValue<bool>() ?? false,
             Debug = system["debug"]?.GetValue<bool>() ?? false,
             MaxToolRounds = agent["max_tool_rounds"]?.GetValue<int>() ?? 30,
+            TaskAgentMaxToolRounds = (system["task_agent"] as JsonObject)?["max_tool_rounds"]?.GetValue<int>() ?? 10,
 
             MaxTokens = model["max_tokens"]?.GetValue<int>() ?? 64000,
             Temperature = model["temperature"]?.GetValue<double>() ?? 0.7,

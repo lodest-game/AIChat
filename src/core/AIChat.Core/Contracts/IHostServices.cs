@@ -1,3 +1,5 @@
+using AIChat.Core.Managers;
+
 namespace AIChat.Core.Contracts;
 
 /// <summary>
@@ -31,4 +33,28 @@ public interface IHostServices
     /// <summary>读取会话历史中引用过的图片（image_read 工具用）。
     /// 安全边界：仅当 imageId 出现在该会话历史里才返回 data URI，否则返回 null（防任意图片库探测）。</summary>
     string? ReadImageBase64(string chatId, string imageId);
+
+    // ---------------- 任务型 Agent 编排层（4x P0-P5） ----------------
+
+    /// <summary>任务型 Agent（4x 编排层 P0）：该会话（含账号段，天然隔离）的任务清单文本。
+    /// 供控制通道「查看任务」与 GUI 面板读取；P1 起由后台执行器写入。</summary>
+    string ListTasks(string chatId);
+
+    /// <summary>取消该会话的指定任务（记录级状态 → CANCELED；后台执行器接入后同步停止运行中的子代理）。
+    /// 返回是否找到并更新了任务。</summary>
+    bool CancelTask(string chatId, string taskId);
+
+    /// <summary>任务型 Agent（4x 编排层 P1/P4/P5）：登记并启动一个后台任务，返回任务编号
+    /// （失败时返回「任务登记失败：原因」）。任务在后台执行，完成后自动回注本会话由模型汇报。
+    /// subTasks 非空 = 并发 fan-out（父任务只汇总、子任务各自执行，仅父任务回注）；
+    /// fireAt/delayMinutes = 定时任务（登记为 PENDING + FireAt，由宿主扫描器到点执行）。</summary>
+    string SpawnBackgroundTask(string chatId, string instruction, string? snapshot = null,
+        IReadOnlyList<string>? subTasks = null, string? fireAt = null, int delayMinutes = 0);
+
+    /// <summary>任务型 Agent（4x 编排层 P3）：把后台任务的进度文本直接发送到会话
+    /// （走响应通道、不进管线、不触发模型）。</summary>
+    void ReportTaskProgress(string chatId, string message);
+
+    /// <summary>任务型 Agent（4x 编排层 P5）：全部会话的全部任务记录（GUI 面板用）。</summary>
+    IReadOnlyList<TaskRecord> AllTasks();
 }

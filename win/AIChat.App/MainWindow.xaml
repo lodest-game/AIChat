@@ -26,6 +26,7 @@
                     <RadioButton x:Name="NavOverview" Style="{StaticResource NavRadioStyle}" Content="📊  总览" IsChecked="True" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavPorts" Style="{StaticResource NavRadioStyle}" Content="🔌  端口管理" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavChat" Style="{StaticResource NavRadioStyle}" Content="💬  聊天" Checked="Nav_Checked"/>
+                    <RadioButton x:Name="NavTasks" Style="{StaticResource NavRadioStyle}" Content="🗂️  任务" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavLogs" Style="{StaticResource NavRadioStyle}" Content="📋  运行日志" Checked="Nav_Checked"/>
                     <RadioButton x:Name="NavConfig" Style="{StaticResource NavRadioStyle}" Content="⚙️  设置" Checked="Nav_Checked"/>
                 </StackPanel>

@@ -9,9 +9,9 @@
     "models.global_mllm": { "label": "全局可用 · 识图模型", "desc": "所有会话都能用的识图模型（逗号分隔）。默认：deepseek-flash（识图模型）。" },
     "models.global_llm": { "label": "全局可用 · 纯文本模型", "desc": "所有会话都能用的纯文本模型（逗号分隔）。留空=没有全局纯文本模型。" },
     "models.chat_mllm": { "label": "指定会话 · 识图模型（模型名）", "desc": "只对下面「会话ID」清单开放的识图模型（逗号分隔）。模型名填这里，会话ID填下一项，两两对应。" },
-    "models.chat_mllm_chats": { "label": "指定会话 · 识图模型（会话ID）", "desc": "使用上面识图模型的会话ID清单（逗号分隔）。例：qq_100000000_private_10001。" },
+    "models.chat_mllm_chats": { "label": "指定会话 · 识图模型（会话ID）", "desc": "使用上面识图模型的会话ID清单（逗号分隔）。例：qq_123456789_private_10001。" },
     "models.chat_llm": { "label": "指定会话 · 纯文本模型（模型名）", "desc": "只对下面「会话ID」清单开放的纯文本模型（逗号分隔）。把 deepseek-v4-pro 填这里，群聊就无法使用 pro。" },
-    "models.chat_llm_chats": { "label": "指定会话 · 纯文本模型（会话ID）", "desc": "使用上面纯文本模型的会话ID清单（逗号分隔）。例：qq_100000000_private_10001。" },
+    "models.chat_llm_chats": { "label": "指定会话 · 纯文本模型（会话ID）", "desc": "使用上面纯文本模型的会话ID清单（逗号分隔）。例：qq_123456789_private_10001。" },
     "models.thinking_models": { "label": "思考模式模型（思考框）", "desc": "需要开启思考模式的模型名（逗号分隔），如 deepseek-v4-pro。框内列出的模型发送 thinking=enabled，会额外产生思考链 token（输出计费）并需多轮回传 reasoning_content；未列出的模型默认一律非思考（官方默认思考，本端口显式下发 disabled），不产生思考链、成本更低。" }
   }
 }

@@ -1,4 +1,4 @@
-# make_packages.ps1
+﻿# make_packages.ps1
 # 打包官方端口补充包：把已编译的端口 dll 打成 zip，供用户下载后放入 ports/ 目录。
 # 注意：zip 内只含端口 dll，绝不包含 AIChat.Core.dll（宿主已内置）。
 
@@ -65,5 +65,6 @@ Pack-Port -ProjectDir (Join-Path $root 'ports\SandboxTools') -ZipName '沙箱工
 Pack-Port -ProjectDir (Join-Path $root 'ports\QQFileTools') -ZipName 'QQ文件上传工具集_QQ专属.zip'
 Pack-Port -ProjectDir (Join-Path $root 'ports\ImageTools') -ZipName '历史图片读取工具集.zip'
 Pack-Port -ProjectDir (Join-Path $root 'ports\PersonaTools') -ZipName '拟人化工具集.zip'
+Pack-Port -ProjectDir (Join-Path $root 'ports\QQGroupFileTools') -ZipName 'QQ群文件工具集_QQ专属.zip'
 
 Write-Host "全部端口包已生成于: $packages"

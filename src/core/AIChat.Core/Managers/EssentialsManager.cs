@@ -12,6 +12,7 @@ public sealed class EssentialsManager
     private readonly PortManager _ports;
     private readonly ILogSink _log;
     private readonly Func<Task<string>> _reloadPorts; // 重载端口回调（由宿主提供）
+    private readonly IHostServices _hostServices;     // 任务型 Agent 控制指令（查看/停止/继续）走宿主服务
 
     private HashSet<string> _adminChats = new();
 
@@ -34,6 +35,7 @@ public sealed class EssentialsManager
         "模型列表", "模型查询", "模型更换", "工具支持", "工具集", "工具启用", "工具禁用",
         "提示词", "设定提示词", "删除提示词", "上下文清理", "删除上下文",
         "重载", "热重载", "帮助",
+        "查看任务", "停止", "继续",
     };
 
     // 指令分组开关（设置页「系统 · 权限」可关）
@@ -53,13 +55,15 @@ public sealed class EssentialsManager
         return false;
     }
 
-    public EssentialsManager(ContextManager context, ToolManager tools, PortManager ports, IHostBackplane backplane)
+    public EssentialsManager(ContextManager context, ToolManager tools, PortManager ports,
+        IHostBackplane backplane, IHostServices hostServices)
     {
         _context = context;
         _tools = tools;
         _ports = ports;
         _log = backplane.Log;
         _reloadPorts = backplane.ReloadPortsAsync;
+        _hostServices = hostServices;
     }
 
     public void ApplyConfig(AIChat.Core.Config.HostSettings s)
@@ -159,6 +163,9 @@ public sealed class EssentialsManager
                 "上下文清理" or "删除上下文" => await HandleContextClearAsync(targetChat),
                 "重载" or "热重载" => HandleReload(),
                 "帮助" => HandleHelp(),
+                "查看任务" => HandleListTasks(targetChat),
+                "停止" => HandleStopTask(targetChat, args),
+                "继续" => HandleContinueTask(targetChat, args),
                 _ => "指令未实现",
             };
             if (targetNote != null) content = targetNote + "\n" + content;
@@ -270,6 +277,51 @@ public sealed class EssentialsManager
 
     // ---------------- 提示词 / 上下文 / 重载 ----------------
 
+    // ---------------- 任务控制指令（4x 编排层 P2：仅作用当前会话） ----------------
+
+    /// <summary>#查看任务：直接回该会话任务清单（不经模型）。</summary>
+    private string HandleListTasks(string chatId) => _hostServices.ListTasks(chatId);
+
+    /// <summary>#停止 / #停止 &lt;任务编号&gt;：无编号停最近一个 RUNNING/PENDING 任务，有编号停指定任务。</summary>
+    private string HandleStopTask(string chatId, List<string> args)
+    {
+        if (args.Count == 0)
+        {
+            var recent = _hostServices.AllTasks()
+                .Where(t => t.ChatId == chatId && t.State is TaskStates.Running or TaskStates.Pending)
+                .OrderByDescending(t => t.UpdatedAt)
+                .FirstOrDefault();
+            if (recent == null) return "当前会话没有正在进行的任务";
+            return _hostServices.CancelTask(chatId, recent.TaskId)
+                ? $"已停止任务 {recent.TaskId}（{recent.Instruction.Truncate(40)}）"
+                : $"停止任务 {recent.TaskId} 失败：任务已结束或不存在";
+        }
+        var taskId = args[0];
+        return _hostServices.CancelTask(chatId, taskId)
+            ? $"已停止任务 {taskId}"
+            : $"停止任务 {taskId} 失败：任务不存在或已结束（用 #查看任务 核对编号）";
+    }
+
+    /// <summary>#继续 &lt;任务编号&gt;：对 DONE/CANCELED/FAILED 的任务重新派发
+    /// （新任务编号，Instruction 前加「继续任务（上次结果）：」，上次 Result 摘要作 Snapshot）。</summary>
+    private string HandleContinueTask(string chatId, List<string> args)
+    {
+        if (args.Count == 0) return "请指定任务编号：#继续 <任务编号>（用 #查看任务 查看编号）";
+        var taskId = args[0];
+        var task = _hostServices.AllTasks()
+            .FirstOrDefault(t => t.ChatId == chatId && t.TaskId == taskId);
+        if (task == null) return $"任务 {taskId} 不存在（用 #查看任务 核对编号）";
+        if (task.State is TaskStates.Pending or TaskStates.Running)
+            return $"任务 {taskId} 仍在进行中（{task.State}），无需重新执行";
+
+        var instruction = "继续任务（上次结果）：" + task.Instruction;
+        var snapshot = $"上次任务 {task.TaskId}（{task.State}）结果：\n{task.Result}".Truncate(800);
+        var result = _hostServices.SpawnBackgroundTask(chatId, instruction, snapshot);
+        return result.StartsWith("任务登记失败", StringComparison.Ordinal)
+            ? result
+            : $"已重新派发任务（新编号 {result}）";
+    }
+
     private string HandlePromptQuery(string chatId)
     {
         var custom = _context.GetCustomPrompt(chatId);
@@ -321,6 +373,9 @@ public sealed class EssentialsManager
         🔒 #重载 / #热重载               重新加载端口（管理员）
         👑 管理员远程管理：在管理员私聊中把目标会话 ID 作为指令第一个参数，如 #模型更换 qq_group_123 官方-deepseek-flash、#工具启用 qq_group_123 sandbox_run_command
         📝 #帮助                         显示本帮助（所有人）
+        📝 #查看任务                     查看本会话后台任务清单（所有人，仅本会话）
+        📝 #停止 / #停止 <任务编号>      停止本会话最近任务 / 指定任务（所有人，仅本会话）
+        📝 #继续 <任务编号>              重新执行已结束的任务（所有人，仅本会话）
         """;
     }
 }
